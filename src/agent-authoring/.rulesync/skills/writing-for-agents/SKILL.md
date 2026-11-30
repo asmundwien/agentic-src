@@ -83,4 +83,4 @@ Exercise a common task, each conditional task, and a task that should not select
 
 Observe whether the agent reads the right files, follows the required actions, and supplies the completion evidence. If runs differ, identify the ambiguous condition or criterion before adding more instructions.
 
-Keep revisions tied to observed failures. Re-run the affected scenario after changing the wording.
+Use observed successes and failures to identify candidate instruction changes. Extract the repeatable decision rule rather than the session's particular edits. Compare current and revised instructions on the same tasks before treating a revision as an improvement.
