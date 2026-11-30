@@ -1,102 +1,66 @@
 # Agentic source
 
-Source definitions and local content for [Agentic](https://github.com/asmundwien/agentic), a collection of rules and skills for coding agents. This repository selects upstream skills, pins their versions, and adds local rules and skills. The sibling `agentic` repository publishes the generated collections for installation with [Rulesync](https://github.com/dyoshikawa/rulesync).
-
-To install collections in another project, follow the [Agentic installation instructions](https://github.com/asmundwien/agentic#install). To change their content, work here.
+Source selections, version pins, and local content for [Agentic](https://github.com/asmundwien/agentic). [Install collections](https://github.com/asmundwien/agentic#install) from `agentic`; edit them here.
 
 ## Collections
 
-| Collection                                              | Content                                                                                          |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [agent-authoring](src/agent-authoring/)                 | Skill creation, verification, and writing instructions for agents.                              |
-| [architecture-and-design](src/architecture-and-design/) | Codebase design, domain modeling, coding standards, type discipline, and explicit effects.       |
-| [base](src/base/)                                       | Skill discovery and prose rules, context management, explanations of behavior and rationale, and [human-invoked behavior capture](src/base/.rulesync/skills/report-on/SKILL.md). |
-| [cli](src/cli/)                                         | Designing command-line tools for agent use.                                                      |
-| [code-quality](src/code-quality/)                       | Code review and codebase architecture improvements.                                              |
-| [debugging](src/debugging/)                             | Bug diagnosis.                                                                                   |
-| [documentation](src/documentation/)                     | READMEs and technical writing.                                                                   |
-| [human-growth](src/human-growth/)                       | Teaching and learning.                                                                           |
-| [human-operations](src/human-operations/)               | Guided operational tasks.                                                                        |
-| [node](src/node/)                                       | JavaScript, Node.js, and TypeScript patterns.                                                    |
-| [planning-and-research](src/planning-and-research/)     | Requirements questions, prototyping, research, and planning.                                     |
-| [testing](src/testing/)                                 | Test-driven development and JavaScript testing patterns.                                         |
-| [version-control](src/version-control/)                 | Conventional commit messages and merge conflict resolution.                                      |
-
-## Layout
-
-Each collection lives under `src/<collection>/`:
-
-| Path                       | Purpose                                                                                  |
-| -------------------------- | ---------------------------------------------------------------------------------------- |
-| `rulesync.jsonc`           | Selects upstream sources and skills. The current source refs are pinned commit SHAs.     |
-| `rulesync.lock`            | Records resolved refs, selected content, and integrity hashes for reproducible installs. |
-| `.rulesync/rules/`         | Holds local rules.                                                                       |
-| `.rulesync/skills/<name>/` | Holds local skills, each with a `SKILL.md` entry point and any supporting files.         |
-
-Rulesync downloads upstream content into `.rulesync/rules/.curated/` and `.rulesync/skills/.curated/`. These directories are ignored.
+| Collection | Content |
+| --- | --- |
+| [agent-authoring](src/agent-authoring/) | Skill creation and instruction writing. |
+| [architecture-and-design](src/architecture-and-design/) | Codebase design, domain modeling, typing, and effects. |
+| [base](src/base/) | Skill discovery, prose rules, context management, how/why explanations, and [behavior capture](src/base/.rulesync/skills/report-on/SKILL.md). |
+| [cli](src/cli/) | CLI design for agents. |
+| [code-quality](src/code-quality/) | Code review and architecture improvements. |
+| [debugging](src/debugging/) | Bug diagnosis. |
+| [documentation](src/documentation/) | READMEs and technical writing. |
+| [human-growth](src/human-growth/) | Teaching and learning. |
+| [human-operations](src/human-operations/) | Guided operational tasks. |
+| [node](src/node/) | JavaScript, Node.js, and TypeScript. |
+| [planning-and-research](src/planning-and-research/) | Requirements, prototyping, research, and planning. |
+| [testing](src/testing/) | TDD and JavaScript testing. |
+| [version-control](src/version-control/) | Conventional commits and merge conflicts. |
 
 ## Work on collections
 
-Use Node.js 22.22.0 or newer. Install tooling from the repository root:
+Requires Node.js 22.22.0+. From the repository root:
 
 ```sh
 pnpm install
 ```
 
-Run collection commands from that collection's directory. For example, fetch the base collection's locked upstream content:
+Fetch a collection's locked upstream content:
 
 ```sh
 cd src/base
 pnpm exec rulesync install --frozen
 ```
 
-If GitHub's API rate limit blocks downloads, supply a token through `GH_TOKEN` or `GITHUB_TOKEN`. With an authenticated GitHub CLI session:
-
-```sh
-export GH_TOKEN="$(gh auth token)"
-```
+For GitHub rate limits, set `GH_TOKEN` or `GITHUB_TOKEN`, for example `export GH_TOKEN="$(gh auth token)"`.
 
 ### Change upstream selections
 
-1. Edit the collection's `rulesync.jsonc` to select skills or change a source's pinned commit SHA.
-2. From the collection directory, run `pnpm exec rulesync install` to fetch the selection and update `rulesync.lock`.
-3. Review and commit the configuration and lockfile together.
+Edit `rulesync.jsonc`, then run `pnpm exec rulesync install` from the collection directory to update `rulesync.lock`. Keep both files in the change.
 
-Use `pnpm exec rulesync install --update` to resolve the configured refs again. It does not advance a pinned SHA. To upgrade a pinned source, change the SHA in the configuration.
+To upgrade a pinned source, change its SHA in the configuration. `--update` alone does not advance it.
 
 ### Edit local content
 
-Edit local rules under `.rulesync/rules/` and local skills under `.rulesync/skills/<name>/`. Keep supporting files with the skill and preserve licenses and attribution for adapted content.
+Rules go in `.rulesync/rules/`; skills and supporting files go in `.rulesync/skills/<name>/`. Preserve licenses and attribution.
 
-Avoid unintended conflicts with upstream content. A local rule overrides the upstream file at the same path. A local skill with the same directory name replaces the entire upstream skill directory, including its supporting files.
+Local rules override matching upstream paths. A local skill replaces the entire upstream skill directory, including supporting files. Do not edit or commit `.curated/` downloads.
 
 ### Add a collection
 
-Create `src/<collection>/rulesync.jsonc`, then run `pnpm exec rulesync install` from that directory to produce its lockfile. Add local content under its `.rulesync/` directory. Publication discovers collection configurations under `src/` automatically.
+Create `src/<collection>/rulesync.jsonc` and run `pnpm exec rulesync install` there. Publication discovers collections automatically.
 
 ## Publish collections
 
-Publishing runs in the sibling `agentic` repository.
-
-1. Push the source changes to `agentic-src`'s `main` branch.
-2. In `agentic`, run the [Generate collections workflow](https://github.com/asmundwien/agentic/actions/workflows/collections.yml).
-3. The workflow regenerates the collections in `agentic` from both repositories' `main` branches.
+Collection changes on `main` publish automatically to `agentic`. See the [publication ADR](docs/adr/0001-publish-generated-collections.md) for the design, setup, and recovery.
 
 ## Repository-local agent tooling
 
-The root [`rulesync.jsonc`](rulesync.jsonc) configures the agent tools used while working on this repository.
-
-Run these scripts from the repository root:
-
-| Command                 | Action                                                             |
-| ----------------------- | ------------------------------------------------------------------ |
-| `pnpm rulesync:install` | Fetch the configured skills using the root lockfile.               |
-| `pnpm rulesync:update`  | Resolve the configured sources again and update the root lockfile. |
-| `pnpm rulesync:preview` | Preview generated agent files without writing them.                |
-| `pnpm rulesync:apply`   | Generate the local `.omp/` skill files.                            |
-
-These scripts do not build or publish `src/`. They use the published collections, not unpublished edits under `src/`. Downloaded and generated agent files are ignored.
+The root [configuration](rulesync.jsonc) and [`rulesync:*` scripts](package.json) manage this repository's `.omp/` skills using published collections, not unpublished `src/` edits.
 
 ## Credits
 
-Upstream repositories and pinned versions are recorded in each collection's configuration and lockfile. See [Agentic's credits](https://github.com/asmundwien/agentic#credits) for the projects and authors whose work these collections use.
+See [Agentic's credits](https://github.com/asmundwien/agentic#credits). Upstream sources and versions are recorded in each collection's `rulesync.jsonc` and `rulesync.lock`.
