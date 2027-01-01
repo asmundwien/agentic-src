@@ -2,10 +2,8 @@
   "name": "agentic-src",
   "private": true,
   "scripts": {
-    "rulesync:install": "rulesync install",
-    "rulesync:update": "rulesync install --update",
-    "rulesync:preview": "rulesync generate --dry-run",
-    "rulesync:apply": "rulesync generate"
+    "rulesync:install": "rulesync install && rulesync generate",
+    "rulesync:update": "rulesync install --update && rulesync generate"
   },
   "devDependencies": {
     "rulesync": "43.6.0"
